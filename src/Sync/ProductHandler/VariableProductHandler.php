@@ -162,7 +162,8 @@ class VariableProductHandler
             'short_name' => $unit['Short_Name'] ?? null
         ]);
 
-        $variation_sku = !empty($unit['SKU']) ? $unit['SKU'] : ($product->get_sku() . '-' . ($unit['Id'] ?? uniqid()));
+        // $variation_sku = !empty($unit['SKU']) ? $unit['SKU'] : ($product->get_sku() . '-' . ($unit['Id'] ?? uniqid()));
+        $variation_sku = $unit['Short_Name']  . ' ' . $product->get_sku();
         $variation_id = wc_get_product_id_by_sku($variation_sku);
 
         if ($variation_id) {

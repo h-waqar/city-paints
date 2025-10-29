@@ -18,7 +18,7 @@ class Logger
     private string $baseLogDir;
     private string $prefix;
     private ?string $sessionFile = null;
-    private bool $enabled = true;
+    private bool $enabled = false;
     private int $retentionDays = 30;
 
     /**
@@ -27,7 +27,7 @@ class Logger
      * @param bool        $enabled      enable/disable logging
      * @param int         $retentionDays delete logs older than this (days) when cleanOldLogs() is called
      */
-    public function __construct(string $prefix = 'citypaints', ?string $pluginRoot = null, bool $enabled = true, int $retentionDays = 30)
+    public function __construct(string $prefix = 'citypaints', ?string $pluginRoot = null, bool $enabled = false, int $retentionDays = 30)
     {
         $this->prefix = preg_replace('/[^A-Za-z0-9_\-]/', '_', $prefix);
         $this->retentionDays = max(0, (int) $retentionDays);

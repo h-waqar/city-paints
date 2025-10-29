@@ -7,6 +7,7 @@ use CityPaintsERP\Sync\ProductHandler\SimpleProductHandler;
 use CityPaintsERP\Sync\ProductHandler\VariableProductHandler;
 use Exception;
 use Throwable;
+use WC_Data_Exception;
 use WP_Error;
 
 class SyncManager
@@ -116,6 +117,7 @@ class SyncManager
 
     /**
      * Update an existing product (delegates to handlers)
+     * @throws WC_Data_Exception
      */
     private function updateProduct(int $product_id, array $normalized, array $raw): void
     {

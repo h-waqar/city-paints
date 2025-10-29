@@ -13,7 +13,7 @@ class AddToCart {
 		add_filter( 'woocommerce_add_cart_item_data', [ $this, 'addCartItemData' ], 10, 3 );
 
 		// Show extra data in cart/checkout (optional, for debugging)
-		add_filter( 'woocommerce_get_item_data', [ $this, 'displayCartItemData' ], 10, 2 );
+		// add_filter( 'woocommerce_get_item_data', [ $this, 'displayCartItemData' ], 10, 2 );
 	}
 
 	/**

@@ -36,7 +36,7 @@ class SyncManager
         foreach ($megaProducts as $p) {
             try {
                 // $sku = $p['SKU'] ?? null;
-                $sku = $p['normalized']['SKU'] ?? null;
+                $sku = ($p['raw_data']['SKU'] ?? $p['normalized']['SKU'] )  ?? null;
                 $normalized = $p['normalized'] ?? [];
                 $unit_count = count($normalized['Units'] ?? []);
                 $this->log('info', 'Processing product', [

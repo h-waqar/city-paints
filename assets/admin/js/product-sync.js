@@ -50,9 +50,11 @@ class CityPaintsProductSync {
 
     notify(message, isError = false) {
         if (isError) {
-            alert('❌ ' + message);
+            // alert('❌ ' + message);
+            console.log('❌ ' + message);
         } else {
-            alert('✅ ' + message);
+            // alert('✅ ' + message);
+            console.log('✅ ' + message);
         }
     }
 }

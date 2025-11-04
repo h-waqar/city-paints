@@ -162,9 +162,40 @@ class VariableProductHandler
             'short_name' => $unit['Short_Name'] ?? null
         ]);
 
-        // $variation_sku = !empty($unit['SKU']) ? $unit['SKU'] : ($product->get_sku() . '-' . ($unit['Id'] ?? uniqid()));
-        $variation_sku = $unit['Short_Name']  . ' ' . $product->get_sku();
-        $variation_id = wc_get_product_id_by_sku($variation_sku);
+        $variation_id = 0;
+        $erp_variation_id = $unit['Id'] ?? null;
+
+        // 1. Try to find the variation by the ERP's unique ID
+        if ($erp_variation_id) {
+            $args = [
+                'post_type' => 'product_variation',
+                'post_status' => 'any',
+                'posts_per_page' => 1,
+                'meta_query' => [
+                    [
+                        'key' => '_erp_variation_id',
+                        'value' => $erp_variation_id,
+                        'compare' => '=',
+                    ]
+                ],
+                'fields' => 'ids',
+            ];
+            $results = get_posts($args);
+            if (!empty($results)) {
+                $variation_id = $results[0];
+                $this->log('info', 'Found variation by ERP ID', ['variation_id' => $variation_id, 'erp_id' => $erp_variation_id]);
+            }
+        }
+
+        // 2. If not found by ERP ID, fall back to SKU
+        if (!$variation_id) {
+            $variation_sku = $unit['Short_Name'] . ' ' . $product->get_sku();
+            $variation_id_by_sku = wc_get_product_id_by_sku($variation_sku);
+            if ($variation_id_by_sku) {
+                $variation_id = $variation_id_by_sku;
+                $this->log('info', 'Found variation by SKU', ['variation_id' => $variation_id, 'sku' => $variation_sku]);
+            }
+        }
 
         if ($variation_id) {
             $variation = new WC_Product_Variation($variation_id);
@@ -183,7 +214,16 @@ class VariableProductHandler
 
             $variation = new WC_Product_Variation($variation_post_id);
             $variation->set_parent_id($product->get_id());
+
+            // Set the SKU for the new variation
+            $variation_sku = $unit['Short_Name'] . ' ' . $product->get_sku();
             $variation->set_sku($variation_sku);
+            $this->log('info', 'Created new variation', ['variation_id' => $variation->get_id(), 'sku' => $variation_sku]);
+        }
+
+        // Store the ERP's unique ID on the variation for future lookups
+        if ($erp_variation_id) {
+            update_post_meta($variation->get_id(), '_erp_variation_id', $erp_variation_id);
         }
 
         // Pricing & stock
@@ -229,7 +269,7 @@ class VariableProductHandler
 
         $variation->save();
 
-        $this->log('info', 'Variation saved', ['variation_id' => $variation->get_id(), 'sku' => $variation_sku]);
+        $this->log('info', 'Variation saved', ['variation_id' => $variation->get_id(), 'sku' => $variation->get_sku()]);
     }
 
     /**
